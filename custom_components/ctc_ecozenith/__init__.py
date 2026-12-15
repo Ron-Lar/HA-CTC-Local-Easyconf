@@ -642,12 +642,13 @@ async def _async_catch_up(
             # by the sweep once per run and written down for the next start.
             sweep = entry.entry_id not in _SWEPT
             _SWEPT.add(entry.entry_id)
-            found = await async_read_identity(client, screens, sweep=sweep)
+            # Fork: no identity sweep against the display's web server at start (myUplink).
+            found = Identity()
             identity = identity.merged_with(found)
 
             if (
                 not identity.serial
-                and entry.options.get(CONF_VISIT_SYSTEM_INFO, True)
+                and entry.options.get(CONF_VISIT_SYSTEM_INFO, False)
                 and entry.entry_id not in _WALKED
             ):
                 _WALKED.add(entry.entry_id)
@@ -707,6 +708,9 @@ async def _async_catch_up(
 
 def _menu_is_due(entry: CtcConfigEntry, version: str) -> bool:
     """Whether this run still owes the entry a fresh reading of the menu."""
+    # Fork: the menu is read only when the owner asks for it under Configure,
+    # never by itself after an update, to keep the display free for myUplink.
+    return False
     return menu_is_due(
         entry.options.get(CONF_MENU_VERSION),
         version,

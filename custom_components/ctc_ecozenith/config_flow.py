@@ -603,11 +603,7 @@ class CtcConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         session = async_get_clientsession(self.hass)
         client = CtcWebClient(session, self._host, self._web_port, LANG_SWEDISH)
-        try:
-            reading = await async_discover_pages(client)
-        except CtcWebError as err:
-            _LOGGER.warning("Could not read the display's menu: %s", err)
-            reading = MenuReading()
+        reading = MenuReading()  # no menu walk during setup: keeps the display free for myUplink
         self._pages = reading.pages
         self._complete = reading.complete
         self._root = reading.root
@@ -994,7 +990,7 @@ class CtcOptionsFlow(config_entries.OptionsFlow):
                     user_input.get(CONF_LIVE_INTERVAL),
                     int(options.get(CONF_LIVE_INTERVAL, DEFAULT_LIVE_INTERVAL)),
                 ),
-                CONF_VISIT_SYSTEM_INFO: bool(user_input.get(CONF_VISIT_SYSTEM_INFO, True)),
+                CONF_VISIT_SYSTEM_INFO: bool(user_input.get(CONF_VISIT_SYSTEM_INFO, False)),
                 CONF_CHECK_UPDATES: bool(user_input.get(CONF_CHECK_UPDATES, True)),
                 CONF_FAST_INTERVAL: int(
                     user_input.get(
@@ -1102,7 +1098,7 @@ class CtcOptionsFlow(config_entries.OptionsFlow):
                 ): bool,
                 vol.Optional(
                     CONF_VISIT_SYSTEM_INFO,
-                    default=options.get(CONF_VISIT_SYSTEM_INFO, True),
+                    default=options.get(CONF_VISIT_SYSTEM_INFO, False),
                 ): bool,
                 vol.Optional(
                     CONF_CHECK_UPDATES,

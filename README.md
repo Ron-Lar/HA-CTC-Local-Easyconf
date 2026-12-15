@@ -1,5 +1,36 @@
 # CTC Local Easyconf for Home Assistant
 
+> ## Om den här forken
+>
+> Det här är en privat fork av [beolink/HA-CTC-Local-Easyconf](https://github.com/beolink/HA-CTC-Local-Easyconf)
+> för en CTC EcoZenith i360 där **myUplink** körs samtidigt. Displayens webbserver
+> delas med myUplink, och för mycket trafik mot den får myUplink att hänga sig så
+> att pannan måste startas om. Ändringarna håller därför trafiken mot displayen
+> så låg som möjligt.
+>
+> Versionsnumret är originalets med en fjärde siffra, till exempel `26.12.5.1`, och
+> integrationen heter *CTC Local Easyconf Test*. Domänen är densamma
+> (`ctc_ecozenith`), så inställningar och entiteter följer med vid byte.
+>
+> **Skillnader mot originalet**
+>
+> - **Menyn läses bara på begäran.** Displayens meny läses aldrig automatiskt, varken
+>   i installationsguiden eller efter en uppdatering, utan bara när *Läs displayens
+>   meny igen* kryssas i under Konfigurera.
+> - **Ingen identitetsläsning vid start.** Serienummer och programversion hämtas
+>   inte från displayen när Home Assistant startar.
+> - **Inget besök till Systeminformation som standard.** Panelen navigeras inte dit
+>   om valet inte slås på.
+> - **Sidvalet behålls.** En omläsning av menyn kryssar inte i sidor som inte var
+>   valda förut (rättelse i `merge_menu`).
+> - **Lugnare omförsök.** När displayen inte svarar görs nästa försök efter 30
+>   minuter i stället för 5 (`RETRY_INTERVAL`).
+>
+> **Inställningar som används här:** bara displaysidan *Driftinfo Värmepump* hämtas,
+> var 30:e minut, för den uppskattade värmefaktorn. *Levande sida* är avstängd.
+>
+> Resten av den här README:n är originalets och beskriver originalets beteende.
+
 Local integration for CTC heat pumps. It talks straight to the unit on your own
 network and never touches myUplink or any other cloud.
 
